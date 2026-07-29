@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WA HD Share — post WhatsApp statuses without the quality massacre</title>
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <h1><span class="logo">WA</span> HD Share</h1>
+    <p class="tagline">Prepare photos &amp; videos so WhatsApp Status compression barely touches them.</p>
+  </header>
+
+  <section class="drop" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop a photo or video">
+    <input type="file" id="fileInput" accept="image/*,video/*" hidden />
+    <div class="drop-inner">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <p><strong>Drop a photo or video here</strong><br/>or click to browse</p>
+      <p class="hint">Everything runs locally in your browser — nothing is uploaded anywhere.</p>
+    </div>
+  </section>
+
+  <section class="options card" id="optionsCard" hidden>
+    <div class="file-meta" id="fileMeta"></div>
+
+    <!-- Image options -->
+    <fieldset id="imageOptions" hidden>
+      <legend>Photo settings</legend>
+      <div class="opt-row">
+        <label class="opt">
+          <input type="radio" name="imgMode" value="hd" checked />
+          <div>
+            <strong>HD mode</strong>
+            <small>Cap long edge at 4096px — matches WhatsApp's "HD quality" upload path. Use with the HD toggle when posting.</small>
+          </div>
+        </label>
+        <label class="opt">
+          <input type="radio" name="imgMode" value="standard" />
+          <div>
+            <strong>Standard mode</strong>
+            <small>Cap long edge at 1600px — matches the default upload path, so WhatsApp won't downscale it again.</small>
+          </div>
+        </label>
+        <label class="opt">
+          <input type="radio" name="imgMode" value="frame" />
+          <div>
+            <strong>Status frame (9:16)</strong>
+            <small>Photo on a full-screen canvas with a blurred fill — outputs two files: 900×1600 for the standard path and 1080×1920 for the HD path, each sized so WhatsApp has nothing to resample.</small>
+          </div>
+        </label>
+      </div>
+      <div class="slider-row">
+        <label for="jpegQuality">JPEG quality <span id="jpegQualityVal">92</span>%</label>
+        <input type="range" id="jpegQuality" min="80" max="98" value="92" />
+      </div>
+      <label class="check"><input type="checkbox" id="sharpen" checked /> Light sharpening after resize (compensates for softness)</label>
+    </fieldset>
+
+    <!-- Video options -->
+    <fieldset id="videoOptions" hidden>
+      <legend>Video settings</legend>
+      <div class="opt-row">
+        <label class="opt">
+          <input type="radio" name="vidMode" value="hd" checked />
+          <div>
+            <strong>HD attempt (1080p)</strong>
+            <small>H.264, long edge ≤1920, ~4 Mbps cap. Post with the HD toggle. Larger file; best quality ceiling.</small>
+          </div>
+        </label>
+        <label class="opt">
+          <input type="radio" name="vidMode" value="safe" />
+          <div>
+            <strong>Max compatibility (720p)</strong>
+            <small>H.264, long edge ≤1280, ~2 Mbps cap — right at WhatsApp's own target, so recompression is minimal.</small>
+          </div>
+        </label>
+      </div>
+      <div id="durationWarning" class="warn" hidden></div>
+      <div class="opt-row" id="longVideoChoice" hidden>
+        <label class="opt">
+          <input type="radio" name="longMode" value="split" checked />
+          <div><strong>Split into 90s parts</strong><small>Each part becomes its own status, posted in order.</small></div>
+        </label>
+        <label class="opt">
+          <input type="radio" name="longMode" value="trim" />
+          <div><strong>Keep first 90s only</strong><small>Trim the rest.</small></div>
+        </label>
+      </div>
+      <p class="hint">Video is re-encoded in your browser via ffmpeg.wasm (bundled with this tool — nothing leaves your machine). Encoding takes roughly real-time or a bit longer.</p>
+    </fieldset>
+
+    <div class="warn" id="errorBox" hidden></div>
+    <button class="go" id="processBtn">Optimize for WhatsApp</button>
+  </section>
+
+  <section class="card progress-card" id="progressCard" hidden>
+    <p id="progressLabel">Working…</p>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  </section>
+
+  <section class="card result" id="resultCard" hidden>
+    <h2>Ready to post ✔</h2>
+    <div id="results"></div>
+    <div class="howto">
+      <h3>How to post so WhatsApp keeps the quality</h3>
+      <ol>
+        <li>Save the file(s) above to your phone (or AirDrop / USB / send via another app that doesn't compress, e.g. as a document).</li>
+        <li>In WhatsApp: <strong>Settings → Storage and data → Media upload quality → HD quality</strong> (do this once).</li>
+        <li>Open <strong>Status → add status</strong>, pick the optimized file. If an <strong>HD</strong> button appears at the top of the preview, tap it and select <em>HD quality</em>.</li>
+        <li><em>Extra-stubborn trick:</em> first send the file to yourself (your own chat) with HD selected, then long-press that message → <strong>Forward → My Status</strong>. Forwarding reuses the already-uploaded HD copy, skipping a second compression pass.</li>
+      </ol>
+      <p class="hint">Honesty note: WhatsApp always runs media through its pipeline — perfectly untouched originals aren't possible for statuses. This tool gets you as close as the platform allows by handing it a file already at its target specs.</p>
+    </div>
+    <button class="again" id="againBtn">Optimize another file</button>
+  </section>
+
+  <footer>
+    <p>100% local &amp; private · no uploads · no account · <span id="engineStatus"></span></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "wa-hd-share",
+  "version": "1.0.0",
+  "description": "Prepare photos & videos so WhatsApp Status compression barely touches them",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "lan": "node server.js --lan"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}
