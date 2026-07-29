@@ -39,6 +39,19 @@ optimized file, and get it onto your phone.
   falls back to ffmpeg.wasm in the browser — much slower but works anywhere.
 - Nothing is ever uploaded off your machine.
 
+## Deploying (use it from your phone anytime)
+
+The app deploys to Vercel (or any static host) as a **static site** —
+`vercel.json` is already configured; just import the GitHub repo in Vercel and
+deploy. Do not deploy `server.js` as a serverless function: it's a long-running
+server, and Vercel's ~4.5 MB request-body cap would break video uploads anyway.
+
+On the hosted version:
+- **Photos: full functionality** — the whole image pipeline runs in your
+  phone's browser. Nothing is uploaded anywhere.
+- **Videos: works but slow** — falls back to in-browser ffmpeg.wasm. For real
+  video work, run `npm run lan` on your PC and use the Wi-Fi address instead.
+
 ## Posting so the quality survives
 
 1. Move the optimized file to your phone **losslessly** — USB cable, AirDrop,
